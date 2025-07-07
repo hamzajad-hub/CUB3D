@@ -1,0 +1,65 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   parse_texture_bonus.c                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: hajadid <marvin@42.fr>                     +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/07/07 18:52:43 by hajadid           #+#    #+#             */
+/*   Updated: 2025/07/07 18:52:45 by hajadid          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include <cub3d_bonus.h>
+
+int	get_texture_pos(char *texture_dir)
+{
+	if (!ft_strcmp("NO", texture_dir))
+		return (NO);
+	else if (!ft_strcmp("SO", texture_dir))
+		return (SO);
+	else if (!ft_strcmp("WE", texture_dir))
+		return (WE);
+	else if (!ft_strcmp("EA", texture_dir))
+		return (EA);
+	else if (!ft_strcmp("DR", texture_dir))
+		return (DR);
+	return (-1);
+}
+
+t_image	*load_texture(void *mlx, char *filename)
+{
+	t_image	*texture;
+
+	if (!mlx || !filename)
+		return (NULL);
+	texture = malloc(sizeof(t_image));
+	if (!texture)
+		return (NULL);
+	texture->img_ptr = mlx_xpm_file_to_image(mlx, filename, &texture->width,
+			&texture->height);
+	if (!texture->img_ptr)
+	{
+		free(texture);
+		return (NULL);
+	}
+	texture->img_data = mlx_get_data_addr(texture->img_ptr,
+			&texture->bits_per_pixel, &texture->size_line, &texture->endian);
+	return (texture);
+}
+
+void	validate_texture(t_data *data, char **parts, int *textures_found)
+{
+	int	texture_pos;
+
+	texture_pos = get_texture_pos(parts[0]);
+	if (texture_pos != -1)
+	{
+		if (!check_extension(parts[1], ".xpm"))
+			free_parse_allocated(data, parts, "Error: Bad textures\n");
+		data->textures_path[texture_pos] = ft_strdup(parts[1]);
+		(*textures_found)++;
+	}
+	else
+		free_parse_allocated(data, parts, "Error: Bad textures\n");
+}
